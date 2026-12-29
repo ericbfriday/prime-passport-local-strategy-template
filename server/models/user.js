@@ -10,27 +10,15 @@ var UserSchema = new Schema({
 });
 
 // Called before adding a new user to the DB. Encrypts password.
-UserSchema.pre('save', function(next) {
+UserSchema.pre('save', async function() {
     var user = this;
 
     if(!user.isModified('password')) {
-      return next();
+      return;
     }
 
-    bcrypt.genSalt(SALT_WORK_FACTOR, function(err, salt) {
-        if(err) {
-          return next(err);
-        }
-
-        bcrypt.hash(user.password, salt, function(err, hash) {
-            if(err) {
-              return next(err);
-            }
-            //IF WE WERE TO CONSOLE LOG RIGHT MEOW, user.password would be the original plain text password
-            user.password = hash;
-            next();
-        });
-    });
+    //IF WE WERE TO CONSOLE LOG RIGHT MEOW, user.password would be the original plain text password
+    user.password = await bcrypt.hash(user.password, SALT_WORK_FACTOR);
 });
 
 // Used by login methods to compare login form password to DB password

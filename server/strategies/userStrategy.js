@@ -14,14 +14,10 @@ passport.serializeUser(function(user, done) {
 // Look up the user's id in the session and use it to find them in the DB for each request
 // result is stored on req.user
 passport.deserializeUser(function(id, done) {
-  User.findById(id, function(err, user) {
-    if(err) {
-      done(err);
-    }
-
+  User.findById(id).then(function(user) {
     console.log('-----------------------------------------------\ndeserialized: ', user.id);
     done(null, user);
-  });
+  }).catch(done);
 });
 
 // Does actual work of logging in
@@ -31,11 +27,7 @@ passport.use('local', new localStrategy({
   usernameField: 'username'
   }, function(req, username, password, done) {
     // mongoose stuff
-    User.findOne({username: username}, function(err, user) {
-      if(err) {
-        throw err;
-      }
-
+    User.findOne({username: username}).then(function(user) {
       // user variable passed to us from Mongoose if it found a match to findOne() above
       if(!user) {
         // user not found
@@ -60,7 +52,7 @@ passport.use('local', new localStrategy({
           }
         });
       } // end else
-    }); // end findOne
+    }).catch(done); // end findOne
   } // end callback
 ));
 
