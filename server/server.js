@@ -55,7 +55,7 @@ if(process.env.MONGODB_URI != undefined) {
     mongoURI = 'mongodb://localhost:27017/passport';
 }
 
-mongoose.connect(mongoURI, { useMongoClient: true });
+mongoose.connect(mongoURI);
 
 mongoose.connection.on('error', function(err){
    if(err) {
